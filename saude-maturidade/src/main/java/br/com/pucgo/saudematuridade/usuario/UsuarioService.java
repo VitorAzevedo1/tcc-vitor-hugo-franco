@@ -1,6 +1,5 @@
 package br.com.pucgo.saudematuridade.usuario;
 
-import br.com.pucgo.saudematuridade.exception.RecursoNaoEncontradoException;
 import br.com.pucgo.saudematuridade.exception.RegraDeNegocioException;
 import br.com.pucgo.saudematuridade.usuario.dto.CadastroUsuarioRequest;
 import br.com.pucgo.saudematuridade.usuario.dto.UsuarioResponse;
@@ -31,11 +30,5 @@ public class UsuarioService {
 
         Usuario salvo = repository.save(usuario);
         return UsuarioResponse.fromEntity(salvo);
-    }
-
-    public UsuarioResponse buscarPorId(Long id) {
-        Usuario usuario = repository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
-        return UsuarioResponse.fromEntity(usuario);
     }
 }

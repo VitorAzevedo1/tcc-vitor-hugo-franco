@@ -2,7 +2,7 @@
 """Diagrama de casos de uso do sistema (Figura 7 da monografia).
 
 Em conformidade com o Quadro 7 e com o Apêndice A: seis casos de uso,
-CU01 a CU06, com os atores corretamente associados.
+UC01 a UC06, com os atores corretamente associados.
 
 Gerado em Python, e não em PlantUML como os demais diagramas, porque o
 layout automático do PlantUML posiciona os dois atores do mesmo lado e
@@ -35,12 +35,12 @@ ax.text(5, 8.82, 'Sistema de Organização de Informações\nde Saúde Pessoal n
 
 # ── casos de uso ─────────────────────────────────────────────────────────────
 CASOS = [
-    ('CU01 – Autenticar',                    7.92, 'ambos'),
-    ('CU02 – Cadastrar medicamento',         7.00, 'idosa'),
-    ('CU03 – Convidar familiar',             5.95, 'idosa'),
-    ('CU06 – Revogar vínculo',               4.90, 'idosa'),
-    ('CU04 – Aceitar vínculo',               3.60, 'familiar'),
-    ('CU05 – Consultar dados\ncomo familiar', 2.35, 'familiar'),
+    ('UC01 – Autenticar',                    7.92, 'ambos'),
+    ('UC02 – Cadastrar medicamento',         7.00, 'idosa'),
+    ('UC03 – Convidar familiar',             5.95, 'idosa'),
+    ('UC06 – Revogar vínculo',               4.90, 'idosa'),
+    ('UC04 – Aceitar vínculo',               3.60, 'familiar'),
+    ('UC05 – Consultar dados\ncomo familiar', 2.35, 'familiar'),
 ]
 RX, RY = 2.05, 0.46          # semieixos da elipse
 pontos = {}
@@ -75,7 +75,7 @@ for rotulo, (y, quem) in pontos.items():
 # ── nota ─────────────────────────────────────────────────────────────────────
 ax.text(5, 0.92,
         'Os cadastros de alergias, contatos médicos, consultas e observações pessoais são\n'
-        'estruturalmente análogos ao CU02 e não foram detalhados individualmente (Seção 4.3).',
+        'estruturalmente análogos ao UC02 e não foram detalhados individualmente (Seção 4.3).',
         ha='center', va='center', fontsize=8.6, style='italic', color='#555555')
 
 plt.tight_layout()

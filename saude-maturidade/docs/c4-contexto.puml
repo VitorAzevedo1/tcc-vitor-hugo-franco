@@ -13,7 +13,7 @@ Person(familiar, "Familiar Autorizado", "Pessoa de confiança convidada pela pes
 
 System(sistema, "Sistema de Organização de Informações de Saúde", "Aplicação servidora que expõe uma API REST para registro, consulta e compartilhamento controlado das informações pessoais de saúde, mediante consentimento revogável. O cliente multiplataforma previsto (Seção 4.1) não integra a versão desenvolvida.")
 
-Rel(idoso, sistema, "Registra e consulta informações de saúde; envia e revoga convites de vínculo", "REST/JSON")
+Rel(idoso, sistema, "Registra e consulta informações de saúde; gera convites e revoga vínculos", "REST/JSON")
 Rel(familiar, sistema, "Consulta informações de saúde compartilhadas; aceita convite de vínculo", "REST/JSON")
 
 

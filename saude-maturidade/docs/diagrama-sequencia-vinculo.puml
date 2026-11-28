@@ -109,7 +109,7 @@ else Código inexistente
 else Convite já utilizado ou expirado
     vinculoSvc -> db : UPDATE convite\nSET status='EXPIRADO'\n(apenas se vencido)
     vinculoSvc --> vinculoCtrl : RegraDeNegocioException
-    vinculoCtrl --> client : 400 Bad Request\n{ "Este convite não está\nmais disponível" }
+    vinculoCtrl --> client : 400 Bad Request\n{ "Este convite não está mais disponível" }\nou { "Este convite expirou" }
     client --> familiar : Exibe mensagem de erro
 end
 
