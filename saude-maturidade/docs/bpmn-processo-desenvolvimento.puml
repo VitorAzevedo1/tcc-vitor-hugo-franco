@@ -1,7 +1,7 @@
-@startuml BPMN - Processo de Desenvolvimento
+@startuml bpmn-processo-desenvolvimento
 
 skinparam backgroundColor White
-skinparam defaultFontName Arial
+skinparam defaultFontName DejaVu Sans
 skinparam ActivityBackgroundColor #E8F0F8
 skinparam ActivityBorderColor #2F5496
 skinparam ActivityDiamondBackgroundColor #FFF4CC
@@ -10,7 +10,7 @@ skinparam ArrowColor #2F5496
 skinparam PartitionBackgroundColor White
 skinparam PartitionBorderColor #2F5496
 
-title Processo de Desenvolvimento do TCC\nScrum Adaptado com Sprints e Revisao Semanal
+title Processo de Desenvolvimento do TCC\nScrum adaptado, com sprints e revisão semanal
 
 |Aluno (Autor)|
 start
@@ -20,35 +20,35 @@ start
 repeat
     partition "Sprint Semanal" {
         :**Sprint Planning**\nSelecionar itens do backlog\npara a semana (segunda-feira);
-        :**Desenvolvimento Diario**\n- Implementar codigo (backend/frontend)\n- Produzir artefatos (diagramas, documentos)\n- Realizar testes locais\n- Commit frequente no GitHub;
+        :**Desenvolvimento Diário**\n- Implementar o código do backend\n- Produzir artefatos (diagramas, documentos)\n- Realizar testes locais\n- Commit frequente no GitHub;
 
         note right
-            Autoavaliacao diaria substitui
-            a daily do Scrum classico
-            (projeto de autor unico).
+            A autoavaliação diária substitui
+            a daily do Scrum clássico
+            (projeto de autor único).
         end note
 
-        :**Teste e Validacao Local**\nValidar funcionalidades implementadas\nvia Postman, Swagger e MySQL Workbench;
+        :**Teste e Validação Local**\nValidar as funcionalidades implementadas\nvia Postman, Swagger e MySQL Workbench;
 
-        if (Entregaveis prontos para revisao?) then (sim)
+        if (Entregáveis prontos para revisão?) then (sim)
 
             |Orientador|
-            :**Reuniao Semanal de Revisao**\nAvaliar entregas da sprint\n(codigo, artefatos, documentacao);
-            :Fornecer feedback\n(ajustes, correcoes, novos requisitos);
+            :**Reunião Semanal de Revisão**\nAvaliar as entregas da sprint\n(código, artefatos, documentação);
+            :Fornecer retorno\n(ajustes, correções, novos requisitos);
 
             |Aluno (Autor)|
-            :**Retrospectiva da Sprint**\n- Atualizar backlog\n- Registrar aprendizados\n- Replanejar escopo se necessario;
-        else (nao)
-            :Replanejar a sprint\ne reagendar entrega;
+            :**Retrospectiva da Sprint**\n- Atualizar o backlog\n- Registrar aprendizados\n- Replanejar o escopo, se necessário;
+        else (não)
+            :Replanejar a sprint\ne reagendar a entrega;
         endif
     }
 repeat while (Existem itens pendentes\nno backlog do TCC?) is (sim)
-->nao;
+->não;
 
-:**Preparar Entrega Consolidada**\n- Revisar documentacao final\n- Gerar diagramas finais\n- Publicar versao no GitHub\n- Preparar apresentacao;
+:**Preparar a Entrega Consolidada**\n- Revisar a documentação final\n- Gerar os diagramas finais\n- Publicar a versão no GitHub\n- Preparar a apresentação;
 
 |Orientador|
-:**Avaliacao Final**\nValidacao da entrega para\nbanca examinadora;
+:**Avaliação Final**\nValidação da entrega para\na banca examinadora;
 
 |Aluno (Autor)|
 :**Defesa do TCC**;

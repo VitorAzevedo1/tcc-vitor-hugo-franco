@@ -71,7 +71,7 @@ br.com.pucgo.saudematuridade
 └── config/             cadeia de segurança e configuração do OpenAPI
 ```
 
-O fluxo de cada requisição percorre **Controller → Service → Repository**. As regras de negócio concentram-se na camada de serviço; os controladores não as contêm.
+O fluxo de cada requisição percorre **Controller → Service → Repository**. As regras de negócio concentram-se na camada de serviço; os controladores não as contêm. A exceção é o login, em que o `AuthController` delega a verificação ao `AuthenticationManager` do Spring Security e consulta diretamente o repositório para montar a resposta.
 
 ## Como executar
 
@@ -127,24 +127,29 @@ Todos os recursos são publicados sob o prefixo `/api`.
 
 ### Primeiros passos
 
-1. **Cadastre dois usuários** em `POST /api/usuarios` — um com perfil `PESSOA_IDOSA` e outro com `FAMILIAR_AUTORIZADO`.
+1. **Cadastre dois usuários** em `POST /api/usuarios/registro` — um com perfil `PESSOA_IDOSA` e outro com `FAMILIAR_AUTORIZADO`.
 2. **Autentique-se** em `POST /api/auth/login`. A resposta traz o token.
 3. **Autorize as requisições**: no Swagger UI, clique em **Authorize** e cole o token. Em clientes HTTP, envie o cabeçalho `Authorization: Bearer <token>`.
 
 ### Principais endpoints
 
-| Método | Caminho | Perfil exigido |
+| Método | Caminho | Quem usa |
 |---|---|---|
-| `POST` | `/api/usuarios` | — |
+| `POST` | `/api/usuarios/registro` | — |
 | `POST` | `/api/auth/login` | — |
-| `POST` `GET` `PUT` `DELETE` | `/api/medicamentos` | Pessoa idosa |
-| `POST` `GET` `PUT` `DELETE` | `/api/alergias` | Pessoa idosa |
-| `POST` `GET` `PUT` `DELETE` | `/api/consultas` | Pessoa idosa |
-| `POST` `GET` `PUT` `DELETE` | `/api/contatos-medicos` | Pessoa idosa |
-| `POST` `GET` `PUT` `DELETE` | `/api/observacoes-pessoais` | Pessoa idosa |
-| `POST` | `/api/convites` | Pessoa idosa |
+| `POST` `GET` `PUT` `DELETE` | `/api/medicamentos` | Usuário autenticado (apenas os próprios registros) |
+| `POST` `GET` `PUT` `DELETE` | `/api/alergias` | Usuário autenticado (apenas os próprios registros) |
+| `POST` `GET` `PUT` `DELETE` | `/api/consultas` | Usuário autenticado (apenas os próprios registros) |
+| `POST` `GET` `PUT` `DELETE` | `/api/contatos-medicos` | Usuário autenticado (apenas os próprios registros) |
+| `POST` `GET` `PUT` `DELETE` | `/api/observacoes` | Usuário autenticado (apenas os próprios registros) |
+| `POST` `GET` | `/api/convites` | Pessoa idosa |
 | `POST` | `/api/vinculos/aceitar` | Familiar autorizado |
+| `GET` | `/api/vinculos/meus-familiares` | Pessoa idosa |
+| `GET` | `/api/vinculos/meus-idosos` | Familiar autorizado |
 | `DELETE` | `/api/vinculos/{id}` | Pessoa idosa |
+| `GET` | `/api/familiar/idosos/{idosoId}/{recurso}` | Familiar autorizado com vínculo ativo |
+
+`{recurso}` corresponde a `medicamentos`, `alergias`, `consultas`, `contatos-medicos` ou `observacoes`. O convite vale 7 dias e o código tem 8 caracteres, sem letras e números que se confundem (O/0, I/1).
 
 ### Códigos de resposta
 
@@ -152,13 +157,14 @@ Todos os recursos são publicados sob o prefixo `/api`.
 |---|---|
 | `200` | Consulta, listagem, atualização ou autenticação bem-sucedida |
 | `201` | Registro criado, convite gerado ou vínculo consolidado |
-| `204` | Exclusão concluída |
-| `400` | Violação de regra de negócio, dado inválido ou convite já utilizado |
-| `401` | Credenciais inválidas, token ausente, inválido ou expirado |
-| `403` | Operação incompatível com o perfil, ou familiar sem vínculo ativo |
+| `204` | Exclusão concluída ou vínculo revogado |
+| `400` | Violação de regra de negócio, dado inválido, convite já utilizado ou expirado, operação incompatível com o perfil, ou credenciais inválidas no login |
+| `403` | Familiar sem vínculo ativo com a pessoa idosa; requisição sem token ou com token inválido ou expirado (neste caso a resposta vem do Spring Security, sem corpo) |
 | `404` | Registro inexistente, código de convite inválido, ou registro de outro titular |
 
 > O retorno `404` para registros de outro titular é intencional: responder `403` confirmaria que o recurso existe, permitindo inferir a existência de dados alheios.
+>
+> No login, e-mail não cadastrado e senha incorreta recebem a mesma resposta (`400`, "E-mail ou senha inválidos"), para não revelar quais contas existem.
 
 ## Testes
 

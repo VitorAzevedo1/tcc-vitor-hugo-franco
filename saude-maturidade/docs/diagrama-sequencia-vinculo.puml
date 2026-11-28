@@ -1,5 +1,6 @@
-@startuml Diagrama de Sequencia - Vinculo Idoso-Familiar
+@startuml diagrama-sequencia-vinculo
 
+skinparam defaultFontName DejaVu Sans
 skinparam sequence {
     ArrowColor #2F5496
     LifeLineBorderColor #2F5496
@@ -9,7 +10,7 @@ skinparam sequence {
     ActorBackgroundColor #E8F0F8
 }
 
-title Diagrama de Sequencia — Vinculo entre Pessoa Idosa e Familiar Autorizado\nSistema de Organizacao de Informacoes de Saude Pessoal na Maturidade
+title Diagrama de Sequência — Vínculo entre Pessoa Idosa e Familiar Autorizado\nSistema de Organização de Informações de Saúde Pessoal na Maturidade
 
 actor "Pessoa Idosa" as idoso
 actor "Familiar\nAutorizado" as familiar
@@ -20,9 +21,9 @@ participant "VinculoController" as vinculoCtrl
 participant "VinculoService" as vinculoSvc
 database "MySQL" as db
 
-== Geracao do codigo de convite ==
+== Geração do código de convite ==
 
-idoso -> client : Solicita geracao\nde codigo de convite
+idoso -> client : Solicita geração\nde código de convite
 activate client
 
 client -> conviteCtrl : POST /api/convites\n(Bearer token da pessoa idosa)
@@ -31,13 +32,13 @@ activate conviteCtrl
 conviteCtrl -> conviteSvc : gerarCodigo()
 activate conviteSvc
 
-conviteSvc -> conviteSvc : Valida perfil do usuario\nautenticado (PESSOA_IDOSA)
+conviteSvc -> conviteSvc : Valida perfil do usuário\nautenticado (PESSOA_IDOSA)
 
-loop ate obter codigo inedito
-    conviteSvc -> conviteSvc : Gera codigo alfanumerico\nde 8 caracteres
+loop até obter código inédito
+    conviteSvc -> conviteSvc : Gera código alfanumérico\nde 8 caracteres
     conviteSvc -> db : SELECT EXISTS\nWHERE codigo = ?
     activate db
-    db --> conviteSvc : disponibilidade do codigo
+    db --> conviteSvc : disponibilidade do código
     deactivate db
 end
 
@@ -52,19 +53,19 @@ deactivate conviteSvc
 conviteCtrl --> client : 201 Created\n{ codigo, status: PENDENTE,\ndataExpiracao }
 deactivate conviteCtrl
 
-client --> idoso : Exibe o codigo gerado
+client --> idoso : Exibe o código gerado
 deactivate client
 
 note over idoso, familiar
-  A pessoa idosa repassa o codigo ao familiar
-  por canal proprio de confianca (presencialmente,
-  telefone ou mensagem). O sistema nao realiza
-  envio automatico de notificacoes.
+  A pessoa idosa repassa o código ao familiar
+  por canal próprio de confiança (presencialmente,
+  telefone ou mensagem). O sistema não realiza
+  envio automático de notificações.
 end note
 
-== Aceite do convite e criacao do vinculo ==
+== Aceite do convite e criação do vínculo ==
 
-familiar -> client : Informa o codigo recebido
+familiar -> client : Informa o código recebido
 activate client
 
 client -> vinculoCtrl : POST /api/vinculos/aceitar\n{ codigo }\n(Bearer token do familiar)
@@ -73,14 +74,14 @@ activate vinculoCtrl
 vinculoCtrl -> vinculoSvc : aceitarVinculo(codigo)
 activate vinculoSvc
 
-vinculoSvc -> vinculoSvc : Valida perfil do usuario\nautenticado (FAMILIAR_AUTORIZADO)
+vinculoSvc -> vinculoSvc : Valida perfil do usuário\nautenticado (FAMILIAR_AUTORIZADO)
 
 vinculoSvc -> db : SELECT * FROM convite\nWHERE codigo = ?
 activate db
 db --> vinculoSvc : convite
 deactivate db
 
-alt Convite valido, pendente e dentro do prazo
+alt Convite válido, pendente e dentro do prazo
     vinculoSvc -> db : INSERT INTO vinculo\n(idoso_id, familiar_id,\nstatus='ATIVO', data_vinculo)
     activate db
     db --> vinculoSvc : vinculoId gerado
@@ -88,7 +89,7 @@ alt Convite valido, pendente e dentro do prazo
 
     vinculoSvc -> db : UPDATE convite\nSET status='UTILIZADO',\ndata_utilizacao = NOW()
     activate db
-    db --> vinculoSvc : confirmacao
+    db --> vinculoSvc : confirmação
     deactivate db
 
     vinculoSvc --> vinculoCtrl : VinculoResponse
@@ -97,18 +98,18 @@ alt Convite valido, pendente e dentro do prazo
     vinculoCtrl --> client : 201 Created\n{ idosoNome, familiarNome,\nstatus: ATIVO }
     deactivate vinculoCtrl
 
-    client --> familiar : Vinculo estabelecido.\nAcesso de leitura liberado
+    client --> familiar : Vínculo estabelecido.\nAcesso de leitura liberado
     deactivate client
 
-else Codigo inexistente
+else Código inexistente
     vinculoSvc --> vinculoCtrl : RecursoNaoEncontradoException
-    vinculoCtrl --> client : 404 Not Found\n{ "Codigo de convite invalido" }
+    vinculoCtrl --> client : 404 Not Found\n{ "Código de convite inválido" }
     client --> familiar : Exibe mensagem de erro
 
-else Convite ja utilizado ou expirado
+else Convite já utilizado ou expirado
     vinculoSvc -> db : UPDATE convite\nSET status='EXPIRADO'\n(apenas se vencido)
     vinculoSvc --> vinculoCtrl : RegraDeNegocioException
-    vinculoCtrl --> client : 400 Bad Request\n{ "Este convite nao esta\nmais disponivel" }
+    vinculoCtrl --> client : 400 Bad Request\n{ "Este convite não está\nmais disponível" }
     client --> familiar : Exibe mensagem de erro
 end
 

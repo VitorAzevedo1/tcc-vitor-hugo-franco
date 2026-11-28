@@ -1,5 +1,6 @@
-@startuml Diagrama de Sequencia - Login com JWT
+@startuml diagrama-sequencia-login
 
+skinparam defaultFontName DejaVu Sans
 skinparam sequence {
     ArrowColor #2F5496
     LifeLineBorderColor #2F5496
@@ -9,64 +10,72 @@ skinparam sequence {
     ActorBackgroundColor #E8F0F8
 }
 
-title Diagrama de Sequencia — Login com JWT\nSistema de Organizacao de Informacoes de Saude Pessoal na Maturidade
+title Diagrama de Sequência — Login com JWT\nSistema de Organização de Informações de Saúde Pessoal na Maturidade
 
-actor "Usuario" as user
-participant "Cliente\n(React Native / Web)" as client
-participant "AuthController\n(Spring Boot)" as controller
-participant "AuthService" as service
-participant "UsuarioRepository\n(Spring Data JPA)" as repo
+actor "Usuário" as user
+participant "Cliente\n(consumidor da API)" as client
+participant "AuthController" as controller
+participant "AuthenticationManager\n(Spring Security)" as manager
+participant "UsuarioDetailsServiceImpl" as details
 participant "PasswordEncoder\n(BCrypt)" as bcrypt
+participant "UsuarioRepository\n(Spring Data JPA)" as repo
 participant "JwtService" as jwt
 database "MySQL\n(saude_maturidade)" as db
 
-user -> client : Preenche e-mail e senha
+user -> client : Informa e-mail e senha
 activate client
 
 client -> controller : POST /api/auth/login\n{ email, senha }
 activate controller
 
-controller -> service : autenticar(credenciais)
-activate service
+controller -> manager : authenticate(email, senha)
+activate manager
 
-service -> repo : findByEmail(email)
+manager -> details : loadUserByUsername(email)
+activate details
+details -> repo : findByEmail(email)
 activate repo
-
 repo -> db : SELECT * FROM usuario\nWHERE email = ?
 activate db
-db --> repo : usuario (hash BCrypt)
+db --> repo : usuário (hash BCrypt)
 deactivate db
-
-repo --> service : Optional<Usuario>
+repo --> details : Optional<Usuario>
 deactivate repo
+details --> manager : UserDetails (hash e perfil)
+deactivate details
 
-alt Usuario encontrado
-    service -> bcrypt : matches(senhaInformada, hashArmazenado)
-    activate bcrypt
-    bcrypt --> service : true
-    deactivate bcrypt
+manager -> bcrypt : matches(senhaInformada, hashArmazenado)
+activate bcrypt
+bcrypt --> manager : resultado da comparação
+deactivate bcrypt
 
-    service -> jwt : gerarToken(usuario)
+alt Credenciais válidas
+    manager --> controller : autenticação confirmada
+
+    controller -> repo : findByEmail(email)
+    activate repo
+    repo --> controller : Usuario
+    deactivate repo
+
+    controller -> jwt : gerarToken(usuario)
     activate jwt
-    jwt --> service : token JWT
+    jwt --> controller : token JWT assinado\n(identificação e perfil)
     deactivate jwt
 
-    service --> controller : AuthResponse(token, perfil)
-    deactivate service
+    controller --> client : 200 OK\n{ token, id, nome, email, perfil }
 
-    controller --> client : 200 OK\n{ token, perfil }
-    deactivate controller
+    client -> client : Retém o token para enviá-lo\nno cabeçalho Authorization
+    client --> user : Acesso autenticado liberado
 
-    client -> client : Armazena token\n(SecureStorage)
-
-    client --> user : Redireciona para\ntela inicial
-    deactivate client
-
-else Credenciais invalidas
-    service -> service : Lanca RecursoNaoEncontradoException\nou CredenciaisInvalidasException
-    service --> controller : exception
-    controller --> client : 401 Unauthorized\n{ erro: "Credenciais invalidas" }
+else E-mail não cadastrado ou senha incorreta
+    manager --> controller : AuthenticationException
+    controller -> controller : Lança RegraDeNegocioException
+    controller --> client : 400 Bad Request\n{ mensagem: "E-mail ou senha inválidos" }
     client --> user : Exibe mensagem de erro
 end
+
+deactivate manager
+deactivate controller
+deactivate client
 
 @enduml

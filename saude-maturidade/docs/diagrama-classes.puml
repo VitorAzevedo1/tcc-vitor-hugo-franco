@@ -1,10 +1,10 @@
-@startuml Diagrama de Classes - Entidades JPA
+@startuml diagrama-classes
 
 skinparam class {
     BackgroundColor White
     BorderColor #2F5496
     ArrowColor #2F5496
-    FontName Arial
+    FontName DejaVu Sans
     FontSize 11
     AttributeFontSize 10
     StereotypeFontSize 9
@@ -12,17 +12,25 @@ skinparam class {
 skinparam enum {
     BackgroundColor #E8F0F8
     BorderColor #2F5496
+    FontName DejaVu Sans
     FontSize 11
     AttributeFontSize 10
 }
+skinparam note {
+    FontName DejaVu Sans
+    FontSize 10
+}
+skinparam defaultFontName DejaVu Sans
 skinparam classAttributeIconSize 0
-skinparam nodesep 25
-skinparam ranksep 40
+skinparam nodesep 40
+skinparam ranksep 55
 hide circle
 
-title Sistema de Organizacao de Informacoes de Saude Pessoal na Maturidade\nDiagrama de Classes - Entidades JPA
+title Sistema de Organização de Informações de Saúde Pessoal na Maturidade\nDiagrama de Classes — Entidades JPA
 
 ' ===================== CLASSES =====================
+' As referências para Usuario não figuram no compartimento de atributos:
+' estão representadas pelas associações, conforme a notação UML.
 
 class Usuario <<usuario>> {
     - id : Long
@@ -40,7 +48,6 @@ enum PerfilUsuario {
 
 class Medicamento <<medicamento>> {
     - id : Long
-    - usuario : Usuario
     - nome : String
     - dosagem : String
     - frequencia : String
@@ -52,7 +59,6 @@ class Medicamento <<medicamento>> {
 
 class Alergia <<alergia>> {
     - id : Long
-    - usuario : Usuario
     - substancia : String
     - tipo : TipoAlergia
     - gravidade : GravidadeAlergia
@@ -76,7 +82,6 @@ enum GravidadeAlergia {
 
 class ContatoMedico <<contatomedico>> {
     - id : Long
-    - usuario : Usuario
     - nome : String
     - especialidade : String
     - telefone : String
@@ -89,7 +94,6 @@ class ContatoMedico <<contatomedico>> {
 
 class Consulta <<consulta>> {
     - id : Long
-    - usuario : Usuario
     - dataHora : LocalDateTime
     - medico : String
     - especialidade : String
@@ -102,7 +106,6 @@ class Consulta <<consulta>> {
 
 class ObservacaoPessoal <<observacaopessoal>> {
     - id : Long
-    - usuario : Usuario
     - titulo : String
     - descricao : String
     - dataHora : LocalDateTime
@@ -122,7 +125,6 @@ enum CategoriaObservacao {
 class Convite <<convite>> {
     - id : Long
     - codigo : String {unique}
-    - idoso : Usuario
     - status : ConviteStatus
     - dataGeracao : LocalDateTime
     - dataExpiracao : LocalDateTime
@@ -137,8 +139,6 @@ enum ConviteStatus {
 
 class Vinculo <<vinculo>> {
     - id : Long
-    - idoso : Usuario
-    - familiar : Usuario
     - status : VinculoStatus
     - dataVinculo : LocalDateTime
     - dataRevogacao : LocalDateTime
@@ -149,48 +149,38 @@ enum VinculoStatus {
     REVOGADO
 }
 
-' ===================== LAYOUT (links invisiveis) =====================
+' ===================== ASSOCIAÇÕES =====================
+' Navegabilidade da entidade dependente para Usuario: a referência Java
+' (@ManyToOne) e a chave estrangeira residem na entidade dependente.
 
-Usuario -[hidden]right- PerfilUsuario
+Medicamento       "0..*" -d-> "1" Usuario : pertence a
+Alergia           "0..*" -d-> "1" Usuario : pertence a
+ContatoMedico     "0..*" -d-> "1" Usuario : pertence a
+Consulta          "0..*" -d-> "1" Usuario : pertence a
+ObservacaoPessoal "0..*" -d-> "1" Usuario : pertence a
 
-Usuario -[hidden]down- Medicamento
-Medicamento -[hidden]right- Alergia
-Alergia -[hidden]right- ContatoMedico
+Convite "0..*" -u-> "1" Usuario : gerado por (idoso)
+Vinculo "0..*" -u-> "1" Usuario : idoso
+Vinculo "0..*" -u-> "1" Usuario : familiar
 
-Medicamento -[hidden]down- Consulta
-Consulta -[hidden]right- ObservacaoPessoal
-ObservacaoPessoal -[hidden]right- Convite
+Usuario           -r..> PerfilUsuario
+Alergia           -u..> TipoAlergia
+Alergia           -u..> GravidadeAlergia
+ObservacaoPessoal -u..> CategoriaObservacao
+Convite           -d..> ConviteStatus
+Vinculo           -d..> VinculoStatus
 
-Consulta -[hidden]down- Vinculo
-Alergia -[hidden]down- TipoAlergia
-TipoAlergia -[hidden]right- GravidadeAlergia
+note left of Usuario
+  Entidade central do modelo. Toda informação de saúde
+  pertence a um usuário, e o acesso é sempre filtrado
+  pelo usuário autenticado no token JWT.
 
-ObservacaoPessoal -[hidden]down- CategoriaObservacao
-Convite -[hidden]down- ConviteStatus
-Vinculo -[hidden]right- VinculoStatus
-
-' ===================== ASSOCIACOES =====================
-
-Usuario "1" --> "0..*" Medicamento : possui
-Usuario "1" --> "0..*" Alergia : possui
-Usuario "1" --> "0..*" ContatoMedico : possui
-Usuario "1" --> "0..*" Consulta : possui
-Usuario "1" --> "0..*" ObservacaoPessoal : possui
-Usuario "1" --> "0..*" Convite : gera
-Usuario "1" --> "0..*" Vinculo : compartilha
-Usuario "1" --> "0..*" Vinculo : acessa
-
-Usuario ..> PerfilUsuario
-Alergia ..> TipoAlergia
-Alergia ..> GravidadeAlergia
-ObservacaoPessoal ..> CategoriaObservacao
-Convite ..> ConviteStatus
-Vinculo ..> VinculoStatus
-
-note bottom of Usuario
-  Entidade central do modelo. Toda informacao de saude
-  pertence a um usuario, e o acesso e sempre filtrado
-  pelo usuario autenticado no token JWT.
+  As associações são unidirecionais no sentido da
+  entidade dependente para Usuario: a referência e a
+  chave estrangeira residem na entidade dependente, e
+  Usuario não mantém coleções. A recuperação dos
+  registros de um usuário ocorre por consulta no
+  repositório, e não por navegação entre objetos.
 end note
 
 @enduml

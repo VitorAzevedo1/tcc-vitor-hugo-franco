@@ -1,17 +1,20 @@
-@startuml C4 Nivel 1 - Contexto do Sistema
+@startuml c4-contexto
 
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
-LAYOUT_WITH_LEGEND()
-title Diagrama de Contexto (C4 - Nivel 1)\nSistema de Organizacao de Informacoes de Saude Pessoal na Maturidade
+skinparam dpi 150
+HIDE_STEREOTYPE()
 
-Person(idoso, "Pessoa Idosa", "Usuario principal. Registra, consulta e organiza suas informacoes pessoais de saude (medicamentos, alergias, contatos medicos, consultas e observacoes).")
+title Diagrama de Contexto (C4 — Nível 1)\nSistema de Organização de Informações de Saúde Pessoal na Maturidade
 
-Person(familiar, "Familiar Autorizado", "Pessoa de confianca convidada pela pessoa idosa. Consulta as informacoes de saude compartilhadas apos aceite do vinculo.")
+Person(idoso, "Pessoa Idosa", "Titular dos dados. Registra e organiza suas informações pessoais de saúde: medicamentos, alergias, contatos médicos, consultas e observações.")
 
-System(sistema, "Sistema de Organizacao de Informacoes de Saude", "Plataforma multiplataforma (web e mobile) para registro, consulta e compartilhamento controlado de informacoes pessoais de saude da pessoa idosa.")
+Person(familiar, "Familiar Autorizado", "Pessoa de confiança convidada pela pessoa idosa. Consulta, em modo somente leitura, as informações compartilhadas após aceitar o convite de vínculo.")
 
-Rel(idoso, sistema, "Registra e consulta informacoes de saude; envia convites de vinculo", "HTTPS")
-Rel(familiar, sistema, "Consulta informacoes de saude compartilhadas; aceita convite de vinculo", "HTTPS")
+System(sistema, "Sistema de Organização de Informações de Saúde", "Aplicação servidora que expõe uma API REST para registro, consulta e compartilhamento controlado das informações pessoais de saúde, mediante consentimento revogável. O cliente multiplataforma previsto (Seção 4.1) não integra a versão desenvolvida.")
+
+Rel(idoso, sistema, "Registra e consulta informações de saúde; envia e revoga convites de vínculo", "REST/JSON")
+Rel(familiar, sistema, "Consulta informações de saúde compartilhadas; aceita convite de vínculo", "REST/JSON")
+
 
 @enduml
