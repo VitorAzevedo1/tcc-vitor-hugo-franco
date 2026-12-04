@@ -1,9 +1,14 @@
+# Modelo de configuração. Copie este arquivo para application.properties,
+# na mesma pasta, e preencha a senha do MySQL e a chave do JWT.
+# O application.properties não é versionado (.gitignore), para que
+# credenciais e chaves não sejam publicadas no repositório.
+
 spring.application.name=saude-maturidade
 
 # ===== MySQL =====
 spring.datasource.url=jdbc:mysql://localhost:3306/saude_maturidade?useSSL=false&serverTimezone=America/Sao_Paulo&allowPublicKeyRetrieval=true
 spring.datasource.username=root
-spring.datasource.password=root1234
+spring.datasource.password=SUA_SENHA_DO_MYSQL
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 # ===== JPA / Hibernate =====
@@ -22,5 +27,5 @@ springdoc.swagger-ui.operationsSorter=method
 springdoc.swagger-ui.tagsSorter=alpha
 
 # ===== JWT =====
-jwt.secret=minhaChaveSecretaMuitoLongaParaJwtDoTccSaudeMaturidade2026PrecisaTerNoMinimo256BitsOuSejaUns32Bytes
+jwt.secret=TROQUE_POR_UMA_CHAVE_ALEATORIA_COM_PELO_MENOS_32_CARACTERES
 jwt.expiracao=86400000

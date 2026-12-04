@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Configuração local (credenciais e chave do JWT) ###
+src/main/resources/application.properties

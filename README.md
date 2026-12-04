@@ -94,13 +94,22 @@ CREATE DATABASE saude_maturidade;
 
 ### 2. Configurar o acesso
 
-Edite `src/main/resources/application.properties` com as credenciais do seu MySQL:
+As credenciais do banco e a chave de assinatura dos tokens ficam em `src/main/resources/application.properties`, arquivo que **não é versionado**. O repositório traz apenas o modelo `application.properties.example`. Copie o modelo e preencha os dois valores:
+
+```bash
+# dentro de saude-maturidade/ — Linux / macOS
+cp src/main/resources/application.properties.example src/main/resources/application.properties
+
+# Windows
+copy src\main\resources\application.properties.example src\main\resources\application.properties
+```
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/saude_maturidade?useSSL=false&serverTimezone=America/Sao_Paulo&allowPublicKeyRetrieval=true
-spring.datasource.username=root
-spring.datasource.password=SUA_SENHA_AQUI
+spring.datasource.password=SUA_SENHA_DO_MYSQL
+jwt.secret=TROQUE_POR_UMA_CHAVE_ALEATORIA_COM_PELO_MENOS_32_CARACTERES
 ```
+
+A chave do JWT precisa ter pelo menos 32 caracteres (256 bits), exigência do algoritmo HS256. O usuário e o endereço do banco já vêm preenchidos para um MySQL local (`root`, `localhost:3306/saude_maturidade`).
 
 > Se a senha do seu MySQL contiver `@`, `:` ou `/`, altere-a ou use codificação percentual — esses caracteres quebram a URL JDBC.
 
