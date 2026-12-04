@@ -1,6 +1,7 @@
 package br.com.pucgo.saudematuridade.contatomedico.dto;
 
 import br.com.pucgo.saudematuridade.contatomedico.ContatoMedico;
+import br.com.pucgo.saudematuridade.informacaosaude.dto.AutoriaResponse;
 
 public record ContatoMedicoResponse(
         Long id,
@@ -11,7 +12,8 @@ public record ContatoMedicoResponse(
         String crm,
         String localAtendimento,
         String endereco,
-        String observacoes
+        String observacoes,
+        AutoriaResponse autoria
 ) {
 
     public static ContatoMedicoResponse fromEntity(ContatoMedico c) {
@@ -24,7 +26,8 @@ public record ContatoMedicoResponse(
                 c.getCrm(),
                 c.getLocalAtendimento(),
                 c.getEndereco(),
-                c.getObservacoes()
+                c.getObservacoes(),
+                AutoriaResponse.fromEntity(c)
         );
     }
 }

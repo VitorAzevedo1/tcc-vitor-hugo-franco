@@ -1,6 +1,7 @@
 package br.com.pucgo.saudematuridade.consulta.dto;
 
 import br.com.pucgo.saudematuridade.consulta.Consulta;
+import br.com.pucgo.saudematuridade.informacaosaude.dto.AutoriaResponse;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +14,8 @@ public record ConsultaResponse(
         String motivo,
         String diagnostico,
         String prescricao,
-        String observacoes
+        String observacoes,
+        AutoriaResponse autoria
 ) {
 
     public static ConsultaResponse fromEntity(Consulta c) {
@@ -26,7 +28,8 @@ public record ConsultaResponse(
                 c.getMotivo(),
                 c.getDiagnostico(),
                 c.getPrescricao(),
-                c.getObservacoes()
+                c.getObservacoes(),
+                AutoriaResponse.fromEntity(c)
         );
     }
 }

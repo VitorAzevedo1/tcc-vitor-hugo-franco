@@ -1,5 +1,6 @@
 package br.com.pucgo.saudematuridade.observacaopessoal.dto;
 
+import br.com.pucgo.saudematuridade.informacaosaude.dto.AutoriaResponse;
 import br.com.pucgo.saudematuridade.observacaopessoal.CategoriaObservacao;
 import br.com.pucgo.saudematuridade.observacaopessoal.ObservacaoPessoal;
 
@@ -10,7 +11,8 @@ public record ObservacaoPessoalResponse(
         String titulo,
         String descricao,
         LocalDateTime dataHora,
-        CategoriaObservacao categoria
+        CategoriaObservacao categoria,
+        AutoriaResponse autoria
 ) {
 
     public static ObservacaoPessoalResponse fromEntity(ObservacaoPessoal o) {
@@ -19,7 +21,8 @@ public record ObservacaoPessoalResponse(
                 o.getTitulo(),
                 o.getDescricao(),
                 o.getDataHora(),
-                o.getCategoria()
+                o.getCategoria(),
+                AutoriaResponse.fromEntity(o)
         );
     }
 }

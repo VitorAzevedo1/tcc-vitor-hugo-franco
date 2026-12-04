@@ -1,6 +1,6 @@
 package br.com.pucgo.saudematuridade.observacaopessoal;
 
-import br.com.pucgo.saudematuridade.usuario.Usuario;
+import br.com.pucgo.saudematuridade.informacaosaude.InformacaoSaude;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,15 +15,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ObservacaoPessoal {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+public class ObservacaoPessoal extends InformacaoSaude {
 
     @Column(nullable = false, length = 150)
     private String titulo;

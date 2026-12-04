@@ -1,6 +1,6 @@
 package br.com.pucgo.saudematuridade.contatomedico;
 
-import br.com.pucgo.saudematuridade.usuario.Usuario;
+import br.com.pucgo.saudematuridade.informacaosaude.InformacaoSaude;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,15 +13,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContatoMedico {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+public class ContatoMedico extends InformacaoSaude {
 
     @Column(nullable = false, length = 150)
     private String nome;

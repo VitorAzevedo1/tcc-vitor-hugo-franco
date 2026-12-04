@@ -1,0 +1,1377 @@
+{
+  "info": {
+    "name": "TCC — Escrita compartilhada do familiar",
+    "description": "Verifica que o familiar autorizado com vínculo ativo cadastra, edita e exclui as informações de saúde da pessoa idosa, que a autoria é registrada e que os bloqueios de perfil e de vínculo continuam valendo. Rode a coleção inteira, em ordem, pelo Collection Runner, com a API em execução. Cada execução cria usuários novos, então pode ser repetida.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "sufixo",
+      "value": ""
+    },
+    {
+      "key": "idosoId",
+      "value": ""
+    },
+    {
+      "key": "familiarId",
+      "value": ""
+    },
+    {
+      "key": "tokenIdosa",
+      "value": ""
+    },
+    {
+      "key": "tokenFamiliar",
+      "value": ""
+    },
+    {
+      "key": "tokenSemVinculo",
+      "value": ""
+    },
+    {
+      "key": "codigo",
+      "value": ""
+    },
+    {
+      "key": "vinculoId",
+      "value": ""
+    },
+    {
+      "key": "medicamentoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Preparação — cadastra a pessoa idosa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/registro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "registro"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Maria Teste\",\n  \"email\": \"maria.{{sufixo}}@teste.com\",\n  \"senha\": \"senha1234\",\n  \"perfil\": \"PESSOA_IDOSA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('sufixo', Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Pessoa idosa cadastrada: HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('idosoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Preparação — cadastra o familiar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/registro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "registro"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"João Familiar\",\n  \"email\": \"joao.{{sufixo}}@teste.com\",\n  \"senha\": \"senha1234\",\n  \"perfil\": \"FAMILIAR_AUTORIZADO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Familiar cadastrado: HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('familiarId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Preparação — cadastra um segundo familiar, sem vínculo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/registro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "registro"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Pedro Sem Vínculo\",\n  \"email\": \"pedro.{{sufixo}}@teste.com\",\n  \"senha\": \"senha1234\",\n  \"perfil\": \"FAMILIAR_AUTORIZADO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Segundo familiar cadastrado: HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Preparação — login da pessoa idosa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"maria.{{sufixo}}@teste.com\",\n  \"senha\": \"senha1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login: HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenIdosa', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Preparação — login do familiar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"joao.{{sufixo}}@teste.com\",\n  \"senha\": \"senha1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login: HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenFamiliar', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Preparação — login do familiar sem vínculo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"pedro.{{sufixo}}@teste.com\",\n  \"senha\": \"senha1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login: HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenSemVinculo', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Preparação — pessoa idosa gera o convite",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/convites",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "convites"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenIdosa}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Convite gerado: HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('codigo', pm.response.json().codigo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Preparação — familiar aceita o convite",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vinculos/aceitar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "vinculos",
+            "aceitar"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"{{codigo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Vínculo consolidado: HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('vinculoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Familiar cadastra medicamento da pessoa idosa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"50 mg\",\n  \"frequencia\": \"1 vez ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-01\",\n  \"dataFim\": null,\n  \"observacoes\": \"Cadastrado pelo familiar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cadastro pelo familiar: HTTP 201', () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();",
+              "pm.collectionVariables.set('medicamentoId', r.id);",
+              "pm.test('Autoria: criado pelo familiar', () => {",
+              "  pm.expect(r.autoria.criadoPorId).to.eql(Number(pm.collectionVariables.get('familiarId')));",
+              "  pm.expect(r.autoria.atualizadoPorId).to.eql(Number(pm.collectionVariables.get('familiarId')));",
+              "  pm.expect(r.autoria.criadoEm).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B Pessoa idosa vê o medicamento cadastrado pelo familiar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenIdosa}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Listagem da pessoa idosa: HTTP 200', () => pm.response.to.have.status(200));",
+              "const ids = pm.response.json().map(m => m.id);",
+              "pm.test('Registro do familiar aparece na lista da pessoa idosa', () =>",
+              "  pm.expect(ids).to.include(Number(pm.collectionVariables.get('medicamentoId'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C Pessoa idosa edita o registro criado pelo familiar",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medicamentos",
+            "{{medicamentoId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenIdosa}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"100 mg\",\n  \"frequencia\": \"1 vez ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-01\",\n  \"dataFim\": null,\n  \"observacoes\": \"Dose ajustada pela pessoa idosa\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Edição pela pessoa idosa: HTTP 200', () => pm.response.to.have.status(200));",
+              "const a = pm.response.json().autoria;",
+              "pm.test('Autoria: criado pelo familiar, alterado pela pessoa idosa', () => {",
+              "  pm.expect(a.criadoPorId).to.eql(Number(pm.collectionVariables.get('familiarId')));",
+              "  pm.expect(a.atualizadoPorId).to.eql(Number(pm.collectionVariables.get('idosoId')));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "D Familiar edita o medicamento",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos/{{medicamentoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos",
+            "{{medicamentoId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"50 mg\",\n  \"frequencia\": \"2 vezes ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-01\",\n  \"dataFim\": null,\n  \"observacoes\": \"Frequência ajustada pelo familiar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Edição pelo familiar: HTTP 200', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test('Dados alterados e autoria atualizada', () => {",
+              "  pm.expect(r.frequencia).to.eql('2 vezes ao dia');",
+              "  pm.expect(r.autoria.atualizadoPorId).to.eql(Number(pm.collectionVariables.get('familiarId')));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "E Familiar busca o medicamento pelo id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos/{{medicamentoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos",
+            "{{medicamentoId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Busca pelo familiar: HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "F RN01 vale para o familiar: data de fim anterior ao início",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"50 mg\",\n  \"frequencia\": \"1 vez ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-10\",\n  \"dataFim\": \"2026-11-01\",\n  \"observacoes\": \"Cadastrado pelo familiar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Regra de negócio aplicada ao familiar: HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G Familiar sem vínculo tenta cadastrar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenSemVinculo}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"50 mg\",\n  \"frequencia\": \"1 vez ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-01\",\n  \"dataFim\": null,\n  \"observacoes\": \"Cadastrado pelo familiar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Sem vínculo ativo: HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "H Familiar usa a rota própria da pessoa idosa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"50 mg\",\n  \"frequencia\": \"1 vez ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-01\",\n  \"dataFim\": null,\n  \"observacoes\": \"Cadastrado pelo familiar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rota exclusiva da pessoa idosa: HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "I Pessoa idosa usa a rota do familiar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenIdosa}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rota exclusiva do familiar: HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "J Familiar cadastra alergia",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/alergias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "alergias"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"substancia\": \"Dipirona\",\n  \"tipo\": \"MEDICAMENTO\",\n  \"gravidade\": \"GRAVE\",\n  \"reacao\": \"Urticária\",\n  \"dataDescoberta\": \"2020-05-10\",\n  \"observacoes\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Alergia pelo familiar: HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "K Familiar cadastra contato médico",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/contatos-medicos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "contatos-medicos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Dra. Ana Souza\",\n  \"especialidade\": \"Cardiologia\",\n  \"telefone\": \"(62) 3333-0000\",\n  \"email\": \"ana.souza@exemplo.com\",\n  \"crm\": \"12345-GO\",\n  \"localAtendimento\": \"Clínica Central\",\n  \"endereco\": \"Rua 1, Centro\",\n  \"observacoes\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Contato médico pelo familiar: HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "L Familiar cadastra consulta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/consultas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "consultas"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataHora\": \"2026-11-20T09:30:00\",\n  \"medico\": \"Dra. Ana Souza\",\n  \"especialidade\": \"Cardiologia\",\n  \"local\": \"Clínica Central\",\n  \"motivo\": \"Retorno\",\n  \"diagnostico\": \"Hipertensão controlada\",\n  \"prescricao\": \"Manter Losartana\",\n  \"observacoes\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Consulta pelo familiar: HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "M Familiar cadastra observação pessoal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/observacoes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "observacoes"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Tontura pela manhã\",\n  \"descricao\": \"Relatou tontura leve ao levantar.\",\n  \"dataHora\": \"2026-11-21T08:00:00\",\n  \"categoria\": \"SINTOMA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Observação pelo familiar: HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "N Familiar exclui o medicamento",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos/{{medicamentoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos",
+            "{{medicamentoId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Exclusão pelo familiar: HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "O Registro excluído não existe mais",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "medicamentos",
+            "{{medicamentoId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenIdosa}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Registro removido: HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "P Pessoa idosa revoga o vínculo",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vinculos/{{vinculoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "vinculos",
+            "{{vinculoId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenIdosa}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Vínculo revogado: HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Q Familiar tenta cadastrar depois da revogação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/medicamentos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "medicamentos"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Losartana\",\n  \"dosagem\": \"50 mg\",\n  \"frequencia\": \"1 vez ao dia\",\n  \"viaAdministracao\": \"Oral\",\n  \"dataInicio\": \"2026-11-01\",\n  \"dataFim\": null,\n  \"observacoes\": \"Cadastrado pelo familiar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Escrita bloqueada após revogação: HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "R Familiar tenta listar depois da revogação",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/familiar/idosos/{{idosoId}}/alergias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "familiar",
+            "idosos",
+            "{{idosoId}}",
+            "alergias"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenFamiliar}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Leitura bloqueada após revogação: HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

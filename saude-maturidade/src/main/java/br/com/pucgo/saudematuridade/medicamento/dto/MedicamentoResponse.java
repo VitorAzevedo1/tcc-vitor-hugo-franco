@@ -1,5 +1,6 @@
 package br.com.pucgo.saudematuridade.medicamento.dto;
 
+import br.com.pucgo.saudematuridade.informacaosaude.dto.AutoriaResponse;
 import br.com.pucgo.saudematuridade.medicamento.Medicamento;
 
 import java.time.LocalDate;
@@ -12,7 +13,8 @@ public record MedicamentoResponse(
         String viaAdministracao,
         LocalDate dataInicio,
         LocalDate dataFim,
-        String observacoes
+        String observacoes,
+        AutoriaResponse autoria
 ) {
 
     public static MedicamentoResponse fromEntity(Medicamento m) {
@@ -24,7 +26,8 @@ public record MedicamentoResponse(
                 m.getViaAdministracao(),
                 m.getDataInicio(),
                 m.getDataFim(),
-                m.getObservacoes()
+                m.getObservacoes(),
+                AutoriaResponse.fromEntity(m)
         );
     }
 }

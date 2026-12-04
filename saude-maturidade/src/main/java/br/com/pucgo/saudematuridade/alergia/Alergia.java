@@ -1,6 +1,6 @@
 package br.com.pucgo.saudematuridade.alergia;
 
-import br.com.pucgo.saudematuridade.usuario.Usuario;
+import br.com.pucgo.saudematuridade.informacaosaude.InformacaoSaude;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,15 +15,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Alergia {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+public class Alergia extends InformacaoSaude {
 
     @Column(nullable = false, length = 150)
     private String substancia;

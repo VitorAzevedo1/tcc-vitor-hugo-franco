@@ -11,17 +11,17 @@ HIDE_STEREOTYPE()
 title Diagrama de Contêineres (C4 — Nível 2)\nSistema de Organização de Informações de Saúde Pessoal na Maturidade
 
 Person(idoso, "Pessoa Idosa", "Titular dos dados de saúde.")
-Person(familiar, "Familiar Autorizado", "Consulta os dados compartilhados.")
+Person(familiar, "Familiar Autorizado", "Mantém os dados da pessoa idosa vinculada.")
 
 System_Boundary(sistema, "Sistema de Organização de Informações de Saúde") {
 
     Container(cliente, "Cliente multiplataforma", "React Native / Expo", "Interface web e móvel prevista no RNF05. Fora do escopo desta entrega.", $tags="previsto")
 
-    Container(swagger, "Documentação interativa", "springdoc-openapi 3.1.1", "Interface Swagger UI gerada a partir do código, por onde o sistema foi verificado (Seção 5.2).")
+    Container(swagger, "Documentação interativa", "springdoc-openapi 3.1.1", "Interface Swagger UI gerada a partir do código, por onde o sistema foi verificado.")
 
     Container(api, "API REST", "Java 21, Spring Boot 4.1", "Concentra as regras de negócio, a autenticação e o controle de acesso. Expõe os recursos de registro, consulta e compartilhamento.")
 
-    ContainerDb(banco, "Banco de Dados", "MySQL 8.0", "Armazena usuários, informações de saúde e vínculos.")
+    ContainerDb(banco, "Banco de Dados", "MySQL 8.0", "Armazena usuários, informações de saúde, convites e vínculos.")
 }
 
 Rel(idoso, cliente, "Usaria", "previsto", $tags="previsto")

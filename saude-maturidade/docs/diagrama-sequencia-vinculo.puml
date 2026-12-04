@@ -81,7 +81,7 @@ activate db
 db --> vinculoSvc : convite
 deactivate db
 
-alt Convite válido, pendente e dentro do prazo
+alt Convite válido, pendente, dentro do prazo, de outra pessoa\ne sem vínculo ativo prévio com ela
     vinculoSvc -> db : INSERT INTO vinculo\n(idoso_id, familiar_id,\nstatus='ATIVO', data_vinculo)
     activate db
     db --> vinculoSvc : vinculoId gerado
@@ -98,7 +98,7 @@ alt Convite válido, pendente e dentro do prazo
     vinculoCtrl --> client : 201 Created\n{ idosoNome, familiarNome,\nstatus: ATIVO }
     deactivate vinculoCtrl
 
-    client --> familiar : Vínculo estabelecido.\nAcesso de leitura liberado
+    client --> familiar : Vínculo estabelecido.\nAcesso aos dados liberado
     deactivate client
 
 else Código inexistente
@@ -110,6 +110,11 @@ else Convite já utilizado ou expirado
     vinculoSvc -> db : UPDATE convite\nSET status='EXPIRADO'\n(apenas se vencido)
     vinculoSvc --> vinculoCtrl : RegraDeNegocioException
     vinculoCtrl --> client : 400 Bad Request\n{ "Este convite não está mais disponível" }\nou { "Este convite expirou" }
+    client --> familiar : Exibe mensagem de erro
+
+else Convite da própria pessoa ou vínculo já existente
+    vinculoSvc --> vinculoCtrl : RegraDeNegocioException
+    vinculoCtrl --> client : 400 Bad Request\n{ "Você não pode aceitar o próprio convite" }\nou { "Já existe um vínculo ativo com esta pessoa idosa" }
     client --> familiar : Exibe mensagem de erro
 end
 

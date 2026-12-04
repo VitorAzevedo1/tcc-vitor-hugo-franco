@@ -46,8 +46,15 @@ enum PerfilUsuario {
     FAMILIAR_AUTORIZADO
 }
 
-class Medicamento <<medicamento>> {
+abstract class InformacaoSaude <<informacaosaude>> {
     - id : Long
+    - criadoEm : LocalDateTime
+    - atualizadoEm : LocalDateTime
+    + registrarCriacao(autor : Usuario) : void
+    + registrarAtualizacao(autor : Usuario) : void
+}
+
+class Medicamento <<medicamento>> {
     - nome : String
     - dosagem : String
     - frequencia : String
@@ -58,7 +65,6 @@ class Medicamento <<medicamento>> {
 }
 
 class Alergia <<alergia>> {
-    - id : Long
     - substancia : String
     - tipo : TipoAlergia
     - gravidade : GravidadeAlergia
@@ -81,7 +87,6 @@ enum GravidadeAlergia {
 }
 
 class ContatoMedico <<contatomedico>> {
-    - id : Long
     - nome : String
     - especialidade : String
     - telefone : String
@@ -93,7 +98,6 @@ class ContatoMedico <<contatomedico>> {
 }
 
 class Consulta <<consulta>> {
-    - id : Long
     - dataHora : LocalDateTime
     - medico : String
     - especialidade : String
@@ -105,7 +109,6 @@ class Consulta <<consulta>> {
 }
 
 class ObservacaoPessoal <<observacaopessoal>> {
-    - id : Long
     - titulo : String
     - descricao : String
     - dataHora : LocalDateTime
@@ -152,12 +155,18 @@ enum VinculoStatus {
 ' ===================== ASSOCIAÇÕES =====================
 ' Navegabilidade da entidade dependente para Usuario: a referência Java
 ' (@ManyToOne) e a chave estrangeira residem na entidade dependente.
+' As cinco informações de saúde herdam de InformacaoSaude (@MappedSuperclass)
+' o identificador, o titular e a autoria; cada uma continua com tabela própria.
 
-Medicamento       "0..*" -d-> "1" Usuario : pertence a
-Alergia           "0..*" -d-> "1" Usuario : pertence a
-ContatoMedico     "0..*" -d-> "1" Usuario : pertence a
-Consulta          "0..*" -d-> "1" Usuario : pertence a
-ObservacaoPessoal "0..*" -d-> "1" Usuario : pertence a
+InformacaoSaude <|-u- Medicamento
+InformacaoSaude <|-u- Alergia
+InformacaoSaude <|-u- ContatoMedico
+InformacaoSaude <|-u- Consulta
+InformacaoSaude <|-u- ObservacaoPessoal
+
+InformacaoSaude "0..*" -d-> "1" Usuario : titular
+InformacaoSaude "0..*" -d-> "0..1" Usuario : criadoPor
+InformacaoSaude "0..*" -d-> "0..1" Usuario : atualizadoPor
 
 Convite "0..*" -u-> "1" Usuario : gerado por (idoso)
 Vinculo "0..*" -u-> "1" Usuario : idoso
@@ -172,8 +181,9 @@ Vinculo           -d..> VinculoStatus
 
 note left of Usuario
   Entidade central do modelo. Toda informação de saúde
-  pertence a um usuário, e o acesso é sempre filtrado
-  pelo usuário autenticado no token JWT.
+  pertence a uma pessoa idosa (titular) e registra quem a
+  cadastrou e quem a alterou por último, que pode ser a
+  própria pessoa idosa ou o familiar com vínculo ativo.
 
   As associações são unidirecionais no sentido da
   entidade dependente para Usuario: a referência e a
