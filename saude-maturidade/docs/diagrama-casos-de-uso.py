@@ -5,7 +5,7 @@ Representa todas as funcionalidades oferecidas a cada ator. A pessoa idosa e
 o familiar autorizado compartilham os casos de uso de cadastro, consulta,
 edição e exclusão das informações de saúde; o familiar os executa sobre os
 dados da pessoa idosa com quem mantém vínculo ativo. Os casos de uso
-numerados (UC01 a UC05) têm descrição textual no Apêndice A; os demais são
+numerados (UC01 a UC06) têm descrição textual no Apêndice A; os demais são
 estruturalmente análogos ao UC02 ou triviais e aparecem sem número.
 
 Gerado em Python, e não em PlantUML como os demais diagramas, porque o
@@ -54,7 +54,7 @@ ax.text(XC, 4.33, 'análogos ao UC02, sem descrição textual própria',
 analogos = [caso(XC, y, r, w=2.75, h=0.52, fs=8.8) for r, y in [
     ('Cadastrar alergia', 6.5), ('Cadastrar contato médico', 5.93),
     ('Registrar consulta', 5.36), ('Registrar observação pessoal', 4.79)]]
-manter = caso(XC, 3.5, 'Consultar, editar e excluir\nregistros', w=3.0, h=0.8, fs=9.0)
+manter = caso(XC, 3.5, 'UC06 – Consultar, editar\ne excluir registros', w=3.0, h=0.8, fs=9.0)
 compartilhados = [conta, uc01, uc02, *analogos, manter]
 
 # casos de uso exclusivos de cada ator (parte inferior)

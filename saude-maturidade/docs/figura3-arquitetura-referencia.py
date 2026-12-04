@@ -13,7 +13,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-L, H = 1448, 596
+L, H = 1448, 470
 VERDE_B, VERDE_F = '#4A9D5F', '#F2FAF3'
 AMBAR_B, AMBAR_F = '#D99A2B', '#FFF8EC'
 AZUL_B, AZUL_F = '#2F669F', '#EFF5FC'
@@ -111,14 +111,6 @@ ax.text(508, 258, 'HTTP', ha='center', va='center', fontsize=10, color=CINZA_T)
 ax.add_patch(FancyArrowPatch((1104, 284), (1172, 284), arrowstyle='-|>',
                              mutation_scale=16, color='#4A5A66', lw=2.0))
 ax.text(1138, 258, 'JDBC', ha='center', va='center', fontsize=10, color=CINZA_T)
-
-# ── nota de escopo ──────────────────────────────────────────────────────────
-caixa(30, 452, 1420, 538, '#F7F9FB', '#D7DEE5', lw=1.3, r=10)
-ax.text(724, 480, 'A versão desenvolvida neste trabalho corresponde ao servidor e ao banco de '
-                  'dados.', ha='center', va='center', fontsize=11.5,
-        fontweight='bold', color='#3C4A58')
-ax.text(724, 510, 'A construção do cliente permanece registrada como trabalho futuro.', ha='center', va='center',
-        fontsize=10.5, color='#55606B')
 
 fig.savefig('img/fig03_referencia.png', dpi=100, facecolor='white')
 print('[ok] img/fig03_referencia.png')
