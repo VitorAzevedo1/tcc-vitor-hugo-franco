@@ -20,19 +20,19 @@ Requer: matplotlib  (pip install matplotlib)
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import Ellipse, Rectangle, Circle, FancyBboxPatch
+from matplotlib.patches import Ellipse, Rectangle, Circle
 
 BORDA = '#2E74B5'
 CINZA = '#555555'
 
 fig, ax = plt.subplots(figsize=(9.6, 10.4))
-ax.set_xlim(0, 11); ax.set_ylim(0, 11.2); ax.axis('off')
+ax.set_xlim(0, 11); ax.set_ylim(0.35, 11.2); ax.axis('off')
 
 ax.text(5.5, 10.85, 'Diagrama de casos de uso do sistema',
         ha='center', va='center', fontsize=15, fontweight='bold', color='#222222')
 
 # fronteira do sistema
-ax.add_patch(Rectangle((2.2, 0.75), 6.6, 9.65, fill=False, ec='#444444', lw=1.3))
+ax.add_patch(Rectangle((2.2, 1.05), 6.6, 9.35, fill=False, ec='#444444', lw=1.3))
 ax.text(5.5, 9.95, 'Sistema de Organização de Informações\nde Saúde Pessoal na Maturidade',
         ha='center', va='center', fontsize=10.5, fontweight='bold', color='#222222')
 
@@ -47,20 +47,16 @@ XC = 5.5
 conta = caso(XC, 9.05, 'Cadastrar conta', w=2.6)
 uc01  = caso(XC, 8.2, 'UC01 – Autenticar', w=2.6)
 uc02  = caso(XC, 7.3, 'UC02 – Cadastrar medicamento', w=3.0)
-ax.add_patch(FancyBboxPatch((3.9, 4.1), 3.2, 2.75, boxstyle='round,pad=0.02,rounding_size=0.15',
-                            fill=False, ec='#8FAADC', lw=1.1, ls='--'))
-ax.text(XC, 4.33, 'análogos ao UC02, sem descrição textual própria',
-        ha='center', va='center', fontsize=7.6, style='italic', color=CINZA)
 analogos = [caso(XC, y, r, w=2.75, h=0.52, fs=8.8) for r, y in [
     ('Cadastrar alergia', 6.5), ('Cadastrar contato médico', 5.93),
     ('Registrar consulta', 5.36), ('Registrar observação pessoal', 4.79)]]
-manter = caso(XC, 3.5, 'UC06 – Consultar, editar\ne excluir registros', w=3.0, h=0.8, fs=9.0)
+manter = caso(XC, 3.75, 'UC06 – Consultar, editar\ne excluir registros', w=3.0, h=0.8, fs=9.0)
 compartilhados = [conta, uc01, uc02, *analogos, manter]
 
 # casos de uso exclusivos de cada ator (parte inferior)
-uc03 = caso(4.0, 2.3, 'UC03 – Convidar familiar', w=2.9)
-uc05 = caso(4.0, 1.35, 'UC05 – Revogar vínculo', w=2.9)
-uc04 = caso(7.05, 1.85, 'UC04 – Aceitar vínculo', w=2.6)
+uc03 = caso(4.0, 2.6, 'UC03 – Convidar familiar', w=2.9)
+uc05 = caso(4.0, 1.65, 'UC05 – Revogar vínculo', w=2.9)
+uc04 = caso(7.05, 2.15, 'UC04 – Aceitar vínculo', w=2.6)
 
 # atores
 def ator(x, y, nome):
@@ -89,7 +85,7 @@ for alvo in [*compartilhados, uc03, uc05]:
 for alvo in [*compartilhados, uc04]:
     liga(AF, alvo, 'd')
 
-ax.text(5.5, 0.35, 'Os casos de uso numerados têm descrição textual no Apêndice A.',
+ax.text(5.5, 0.65, 'Os casos de uso numerados têm descrição textual no Apêndice A.',
         ha='center', va='center', fontsize=8.6, style='italic', color=CINZA)
 
 plt.tight_layout()
