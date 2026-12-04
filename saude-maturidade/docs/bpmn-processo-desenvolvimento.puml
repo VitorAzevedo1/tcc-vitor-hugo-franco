@@ -22,12 +22,6 @@ repeat
         :**Sprint Planning**\nSelecionar itens do backlog\npara a semana (segunda-feira);
         :**Desenvolvimento Diário**\n- Implementar o código do backend\n- Produzir artefatos (diagramas, documentos)\n- Realizar testes locais\n- Commit frequente no GitHub;
 
-        note right
-            A autoavaliação diária substitui
-            a daily do Scrum clássico
-            (projeto de autor único).
-        end note
-
         :**Teste e Validação Local**\nValidar as funcionalidades implementadas\nvia Postman, Swagger e MySQL Workbench;
 
         if (Entregáveis prontos para revisão?) then (sim)

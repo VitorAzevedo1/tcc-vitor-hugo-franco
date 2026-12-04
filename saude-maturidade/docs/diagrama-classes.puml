@@ -16,10 +16,6 @@ skinparam enum {
     FontSize 11
     AttributeFontSize 10
 }
-skinparam note {
-    FontName DejaVu Sans
-    FontSize 10
-}
 skinparam defaultFontName DejaVu Sans
 skinparam classAttributeIconSize 0
 skinparam nodesep 40
@@ -152,11 +148,9 @@ enum VinculoStatus {
     REVOGADO
 }
 
-' ===================== ASSOCIAÇÕES =====================
-' Navegabilidade da entidade dependente para Usuario: a referência Java
-' (@ManyToOne) e a chave estrangeira residem na entidade dependente.
-' As cinco informações de saúde herdam de InformacaoSaude (@MappedSuperclass)
-' o identificador, o titular e a autoria; cada uma continua com tabela própria.
+' ===================== GENERALIZAÇÃO =====================
+' As cinco informações de saúde herdam de InformacaoSaude o identificador,
+' o titular e a autoria; cada uma continua com tabela própria.
 
 InformacaoSaude <|-u- Medicamento
 InformacaoSaude <|-u- Alergia
@@ -164,33 +158,25 @@ InformacaoSaude <|-u- ContatoMedico
 InformacaoSaude <|-u- Consulta
 InformacaoSaude <|-u- ObservacaoPessoal
 
-InformacaoSaude "0..*" -d-> "1" Usuario : titular
-InformacaoSaude "0..*" -d-> "0..1" Usuario : criadoPor
-InformacaoSaude "0..*" -d-> "0..1" Usuario : atualizadoPor
+' ===================== ASSOCIAÇÕES =====================
+' Associações sem navegabilidade indicada (linhas simples), com
+' multiplicidade nas duas extremidades.
 
-Convite "0..*" -u-> "1" Usuario : gerado por (idoso)
-Vinculo "0..*" -u-> "1" Usuario : idoso
-Vinculo "0..*" -u-> "1" Usuario : familiar
+InformacaoSaude "0..*" -d- "1" Usuario : titular
+InformacaoSaude "0..*" -d- "0..1" Usuario : criadoPor
+InformacaoSaude "0..*" -d- "0..1" Usuario : atualizadoPor
 
-Usuario           -r..> PerfilUsuario
-Alergia           -u..> TipoAlergia
-Alergia           -u..> GravidadeAlergia
-ObservacaoPessoal -u..> CategoriaObservacao
-Convite           -d..> ConviteStatus
-Vinculo           -d..> VinculoStatus
+Convite "0..*" -u- "1" Usuario : gerado por (idoso)
+Vinculo "0..*" -u- "1" Usuario : idoso
+Vinculo "0..*" -u- "1" Usuario : familiar
 
-note left of Usuario
-  Entidade central do modelo. Toda informação de saúde
-  pertence a uma pessoa idosa (titular) e registra quem a
-  cadastrou e quem a alterou por último, que pode ser a
-  própria pessoa idosa ou o familiar com vínculo ativo.
+' ===================== TIPOS ENUMERADOS =====================
 
-  As associações são unidirecionais no sentido da
-  entidade dependente para Usuario: a referência e a
-  chave estrangeira residem na entidade dependente, e
-  Usuario não mantém coleções. A recuperação dos
-  registros de um usuário ocorre por consulta no
-  repositório, e não por navegação entre objetos.
-end note
+Usuario           -r- PerfilUsuario
+Alergia           -u- TipoAlergia
+Alergia           -u- GravidadeAlergia
+ObservacaoPessoal -u- CategoriaObservacao
+Convite           -d- ConviteStatus
+Vinculo           -d- VinculoStatus
 
 @enduml

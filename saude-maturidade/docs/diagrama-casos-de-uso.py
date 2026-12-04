@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """Diagrama de casos de uso do sistema (Figura 7 da monografia).
 
-Representa todas as funcionalidades oferecidas a cada ator. Os casos de uso
-numerados (UC01 a UC06) têm descrição textual no Apêndice A; os demais são
+Representa todas as funcionalidades oferecidas a cada ator. A pessoa idosa e
+o familiar autorizado compartilham os casos de uso de cadastro, consulta,
+edição e exclusão das informações de saúde; o familiar os executa sobre os
+dados da pessoa idosa com quem mantém vínculo ativo. Os casos de uso
+numerados (UC01 a UC05) têm descrição textual no Apêndice A; os demais são
 estruturalmente análogos ao UC02 ou triviais e aparecem sem número.
 
 Gerado em Python, e não em PlantUML como os demais diagramas, porque o
@@ -39,30 +42,25 @@ def caso(x, y, rotulo, w=2.9, h=0.68, fs=9.6, tracejado=False):
     ax.text(x, y, rotulo, ha='center', va='center', fontsize=fs, color='#111111')
     return (x - w / 2, x + w / 2, y)
 
-# casos compartilhados (topo, centro)
-conta = caso(5.5, 9.05, 'Cadastrar conta', w=2.6)
-uc01  = caso(5.5, 8.15, 'UC01 – Autenticar', w=2.6)
-
-# coluna da pessoa idosa
-XI = 4.05
-uc02 = caso(XI, 6.85, 'UC02 – Cadastrar medicamento', w=3.0)
-ax.add_patch(FancyBboxPatch((2.45, 3.55), 3.2, 2.75, boxstyle='round,pad=0.02,rounding_size=0.15',
+# casos de uso dos dois atores (coluna central)
+XC = 5.5
+conta = caso(XC, 9.05, 'Cadastrar conta', w=2.6)
+uc01  = caso(XC, 8.2, 'UC01 – Autenticar', w=2.6)
+uc02  = caso(XC, 7.3, 'UC02 – Cadastrar medicamento', w=3.0)
+ax.add_patch(FancyBboxPatch((3.9, 4.1), 3.2, 2.75, boxstyle='round,pad=0.02,rounding_size=0.15',
                             fill=False, ec='#8FAADC', lw=1.1, ls='--'))
-ax.text(XI, 3.78, 'análogos ao UC02, sem descrição textual própria',
+ax.text(XC, 4.33, 'análogos ao UC02, sem descrição textual própria',
         ha='center', va='center', fontsize=7.6, style='italic', color=CINZA)
-analogos = [caso(XI, y, r, w=2.75, h=0.52, fs=8.8) for r, y in [
-    ('Cadastrar alergia', 5.95), ('Cadastrar contato médico', 5.38),
-    ('Registrar consulta', 4.81), ('Registrar observação pessoal', 4.24)]]
-manter = caso(XI, 2.95, 'Consultar, editar e excluir\nos próprios registros', w=3.0, h=0.8, fs=9.0)
-uc03 = caso(XI, 2.0, 'UC03 – Convidar familiar', w=3.0)
-uc06 = caso(XI, 1.2, 'UC06 – Revogar vínculo', w=3.0)
+analogos = [caso(XC, y, r, w=2.75, h=0.52, fs=8.8) for r, y in [
+    ('Cadastrar alergia', 6.5), ('Cadastrar contato médico', 5.93),
+    ('Registrar consulta', 5.36), ('Registrar observação pessoal', 4.79)]]
+manter = caso(XC, 3.5, 'Consultar, editar e excluir\nregistros', w=3.0, h=0.8, fs=9.0)
+compartilhados = [conta, uc01, uc02, *analogos, manter]
 
-# coluna do familiar autorizado
-XF = 7.0
-uc04 = caso(XF, 4.55, 'UC04 – Aceitar vínculo', w=2.9)
-uc05 = caso(XF, 3.35, 'UC05 – Manter dados da\npessoa idosa vinculada', w=2.9, h=0.8)
-ax.text(XF, 2.45, 'mesmas operações oferecidas à\npessoa idosa (cadastrar, consultar,\neditar e excluir), só com vínculo ativo',
-        ha='center', va='center', fontsize=7.6, style='italic', color=CINZA, linespacing=1.35)
+# casos de uso exclusivos de cada ator (parte inferior)
+uc03 = caso(4.0, 2.3, 'UC03 – Convidar familiar', w=2.9)
+uc05 = caso(4.0, 1.35, 'UC05 – Revogar vínculo', w=2.9)
+uc04 = caso(7.05, 1.85, 'UC04 – Aceitar vínculo', w=2.6)
 
 # atores
 def ator(x, y, nome):
@@ -73,8 +71,8 @@ def ator(x, y, nome):
     ax.plot([x, x + 0.30], [y - 0.28, y - 0.85], color='#111111', lw=1.5)
     ax.text(x, y - 1.12, nome, ha='center', va='center', fontsize=10.5, fontweight='bold')
 
-AI = (1.0, 7.25)
-AF = (10.0, 4.2)
+AI = (1.0, 5.6)
+AF = (10.0, 5.6)
 ator(*AI, 'Pessoa idosa')
 ator(*AF, 'Familiar\nautorizado')
 
@@ -86,9 +84,9 @@ def liga(origem, alvo, lado):
     else:
         ax.plot([x0 - 0.42, dir_ - 0.05], [y0 + 0.10, y], color='#111111', lw=1.0)
 
-for alvo in [conta, uc01, uc02, *analogos, manter, uc03, uc06]:
+for alvo in [*compartilhados, uc03, uc05]:
     liga(AI, alvo, 'e')
-for alvo in [conta, uc01, uc04, uc05]:
+for alvo in [*compartilhados, uc04]:
     liga(AF, alvo, 'd')
 
 ax.text(5.5, 0.35, 'Os casos de uso numerados têm descrição textual no Apêndice A.',

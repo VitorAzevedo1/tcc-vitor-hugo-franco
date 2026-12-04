@@ -9,73 +9,23 @@ skinparam sequence {
     ActorBorderColor #2F5496
     ActorBackgroundColor #E8F0F8
 }
+skinparam sequenceMessageAlign center
+hide footbox
 
-title Diagrama de Sequência — Login com JWT\nSistema de Organização de Informações de Saúde Pessoal na Maturidade
+title Diagrama de Sequência — Autenticação\nSistema de Organização de Informações de Saúde Pessoal na Maturidade
 
-actor "Usuário" as user
-participant "Cliente\n(consumidor da API)" as client
-participant "AuthController" as controller
-participant "AuthenticationManager\n(Spring Security)" as manager
-participant "UsuarioDetailsServiceImpl" as details
-participant "PasswordEncoder\n(BCrypt)" as bcrypt
-participant "UsuarioRepository\n(Spring Data JPA)" as repo
-participant "JwtService" as jwt
-database "MySQL\n(saude_maturidade)" as db
+actor "Usuário\n(pessoa idosa ou\nfamiliar autorizado)" as usuario
+participant "Sistema" as sistema
 
-user -> client : Informa e-mail e senha
-activate client
-
-client -> controller : POST /api/auth/login\n{ email, senha }
-activate controller
-
-controller -> manager : authenticate(email, senha)
-activate manager
-
-manager -> details : loadUserByUsername(email)
-activate details
-details -> repo : findByEmail(email)
-activate repo
-repo -> db : SELECT * FROM usuario\nWHERE email = ?
-activate db
-db --> repo : usuário (hash BCrypt)
-deactivate db
-repo --> details : Optional<Usuario>
-deactivate repo
-details --> manager : UserDetails (hash e perfil)
-deactivate details
-
-manager -> bcrypt : matches(senhaInformada, hashArmazenado)
-activate bcrypt
-bcrypt --> manager : resultado da comparação
-deactivate bcrypt
+usuario -> sistema : Informa e-mail e senha
+activate sistema
+sistema -> sistema : Verifica as credenciais
 
 alt Credenciais válidas
-    manager --> controller : autenticação confirmada
-
-    controller -> repo : findByEmail(email)
-    activate repo
-    repo --> controller : Usuario
-    deactivate repo
-
-    controller -> jwt : gerarToken(usuario)
-    activate jwt
-    jwt --> controller : token JWT assinado\n(identificação e perfil)
-    deactivate jwt
-
-    controller --> client : 200 OK\n{ token, id, nome, email, perfil }
-
-    client -> client : Retém o token para enviá-lo\nno cabeçalho Authorization
-    client --> user : Acesso autenticado liberado
-
+    sistema --> usuario : Libera o acesso e informa o perfil do usuário
 else E-mail não cadastrado ou senha incorreta
-    manager --> controller : AuthenticationException
-    controller -> controller : Lança RegraDeNegocioException
-    controller --> client : 400 Bad Request\n{ mensagem: "E-mail ou senha inválidos" }
-    client --> user : Exibe mensagem de erro
+    sistema --> usuario : Informa "E-mail ou senha inválidos",\nsem indicar qual dado está errado
 end
-
-deactivate manager
-deactivate controller
-deactivate client
+deactivate sistema
 
 @enduml
